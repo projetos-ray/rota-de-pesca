@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#092b3c">
+<meta name="description" content="Sua loja de pesca: encontre iscas, varas de pesca, molinetes, carretilhas e acessórios para a próxima pescaria. Monte seu pedido e fale pelo WhatsApp.">
+<title>Rota da Pesca | Loja de pesca, iscas e equipamentos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL = "https://ayvspabtxbbrzqxhxrkk.supabase.co";
+const SUPABASE_ANON_KEY = "sb_publishable_CcY8CYxWNTFcb-_j_u4nbg_dyonOzmD";
+/* =========================================================
+   CONFIGURAÇÃO — cole a URL e chave pública do Supabase acima.
+   WhatsApp: código do país + DDD + número, somente dígitos.
+   Produtos, WhatsApp e identidade são editados no painel admin.html.
+   ========================================================= */
+let WHATSAPP = ""; // carregado do banco
+const LOJA = {
+  nome: "Rota da Pesca", slogan: "Tudo para a sua pescaria",
+  email: "", endereco: "Endereço a informar", horario: "Seg a sex, 8h–18h | Sáb, 8h–12h (exemplo)",
+  instagram: "", facebook: ""
+};
+const CATEGORIAS = [
+  {id:"varas", nome:"Varas", icon:"rod"},
+  {id:"molinetes", nome:"Molinetes e Carretilhas", icon:"reel"},
+  {id:"artificiais", nome:"Iscas Artificiais", icon:"lure"},
+  {id:"naturais", nome:"Iscas Naturais", icon:"worm"},
+  {id:"acessorios", nome:"Anzóis, Linhas e Acessórios", icon:"hook"},
+  {id:"roupas", nome:"Roupas e Proteção Solar", icon:"shirt"},
+  {id:"caixas", nome:"Caixas e Bolsas", icon:"box"},
+  {id:"nautica", nome:"Barcos e Equipamentos Náuticos", icon:"boat"},
+  {id:"camping", nome:"Cadeiras, Coolers e Camping", icon:"chair"}
+];
+let PRODUTOS = [];
+// Ordem e ilustrações originais para os produtos iniciais. Novos produtos entram depois.
+const VISUAL_ORIGINAL = {
+  "Isca Artificial Sardinha": {
+    "ordem": 1,
+    "arte": "lure",
+    "cor": "#df8544"
+  },
+  "Vara Telescópica 2,10m": {
+    "ordem": 2,
+    "arte": "rod",
+    "cor": "#2c8e87"
+  },
+  "Molinete Maré 3000": {
+    "ordem": 3,
+    "arte": "reel",
+    "cor": "#cf994e"
+  },
+  "Carretilha Tucunaré Pro": {
+    "ordem": 4,
+    "arte": "baitcast",
+    "cor": "#67948d"
+  },
+  "Kit Iscas Soft 12 peças": {
+    "ordem": 5,
+    "arte": "soft",
+    "cor": "#92ae45"
+  },
+  "Massa para Tilápia 500g": {
+    "ordem": 6,
+    "arte": "bait",
+    "cor": "#bc8b53"
+  },
+  "Kit Anzóis Reforçados": {
+    "ordem": 7,
+    "arte": "hook",
+    "cor": "#748e99"
+  },
+  "Linha Multifilamento 150m": {
+    "ordem": 8,
+    "arte": "line",
+    "cor": "#70a44f"
+  },
+  "Camisa de Pesca UV 50+": {
+    "ordem": 9,
+    "arte": "shirt",
+    "cor": "#287b91"
+  },
+  "Boné Outdoor com Proteção": {
+    "ordem": 10,
+    "arte": "cap",
+    "cor": "#71936a"
+  },
+  "Caixa Organizadora 3 Bandejas": {
+    "ordem": 11,
+    "arte": "box",
+    "cor": "#347d80"
+  },
+  "Bolsa de Pesca Impermeável": {
+    "ordem": 12,
+    "arte": "bag",
+    "cor": "#70844e"
+  },
+  "Colete Salva-Vidas Adulto": {
+    "ordem": 13,
+    "arte": "vest",
+    "cor": "#f27a32"
+  },
+  "Remo Náutico Duplo": {
+    "ordem": 14,
+    "arte": "paddle",
+    "cor": "#347f8e"
+  },
+  "Cadeira Dobrável Camping": {
+    "ordem": 15,
+    "arte": "chair",
+    "cor": "#40857c"
+  },
+  "Cooler Térmico 26 Litros": {
+    "ordem": 16,
+    "arte": "cooler",
+    "cor": "#438ba2"
+  },
+  "Vara Carbono 1,80m": {
+    "ordem": 17,
+    "arte": "rod",
+    "cor": "#bd874e"
+  },
+  "Milho para Pesca 200g": {
+    "ordem": 18,
+    "arte": "bait",
+    "cor": "#e1af3c"
+  }
+}; // catálogo carregado do Supabase
+</script>
+<style>
+:root{--navy:#092b3c;--deep:#062333;--teal:#087e79;--aqua:#59d9c8;--orange:#ff8540;--ink:#153544;--muted:#58717a;--bg:#f3f7f6;--white:#fff;--line:#dce8e5;--radius:17px;--shadow:0 12px 34px #0c354412;--head:126px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:calc(var(--head) + 16px)}body{margin:0;color:var(--ink);background:var(--bg);font-family:Manrope,Arial,sans-serif;font-size:14px;line-height:1.6}button,input,select,textarea{font:inherit}button,a,input,select,textarea{-webkit-tap-highlight-color:transparent}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.55}a{color:inherit;text-decoration:none}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #ff985b;outline-offset:3px}img,svg{display:block}img{max-width:100%}h1,h2,h3,p{margin:0}h1,h2{font-family:'Barlow Condensed','Arial Narrow',Arial,sans-serif;font-weight:800;line-height:1.02}h3{line-height:1.35}.wrap{width:min(1220px,calc(100% - 36px));margin:auto}.icon{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;flex:none}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}.skip{position:fixed;top:-80px;left:12px;z-index:100;background:white;padding:10px}.skip:focus{top:10px}.defs{position:absolute;width:0;height:0;overflow:hidden}.eyebrow{font-size:11px;font-weight:800;letter-spacing:1.8px;text-transform:uppercase;color:var(--teal)}.section-head{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}.section-head h2{font-size:clamp(37px,5vw,52px);letter-spacing:-.5px}.section-head p{color:var(--muted);max-width:560px}.btn{border:0;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:800;padding:13px 17px;min-height:46px;transition:transform .18s,background .18s,color .18s;line-height:1.3}.btn:hover:not(:disabled){transform:translateY(-2px)}.btn-orange{background:var(--orange);color:#30200e}.btn-orange:hover{background:#ffa16a}.btn-green{background:#087947;color:white}.btn-green:hover{background:#05663b}.btn-outline{background:white;color:var(--navy);border:1px solid var(--line)}.header{position:fixed;inset:0 0 auto;z-index:30;background:var(--navy);color:white;box-shadow:0 4px 18px #001d2924}.topline{display:none;background:#061e2a;font-size:11px;color:#c1d9d8}.topline .wrap{display:flex;justify-content:space-between;padding:5px 0}.head-main{display:grid;grid-template-columns:1fr auto auto;gap:12px;align-items:center;padding:12px 0 10px}.brand{display:inline-flex;align-items:center;gap:8px;min-width:0}.brand-mark{width:43px;height:43px;display:grid;place-items:center;color:var(--aqua);border:1px solid #6de4d778;border-radius:50%;background:#155061;flex:none}.brand-mark .icon{width:32px;height:32px}.brand-name{font-family:'Barlow Condensed',Arial,sans-serif;font-weight:800;font-size:25px;line-height:.9;text-transform:uppercase;letter-spacing:.4px;display:block}.brand-slogan{font-size:9px;color:#a8cdcd;display:block;margin-top:5px;line-height:1.2}.nav{display:none;align-items:center;gap:23px;font-size:13px;font-weight:700}.nav a:hover,.nav a:focus-visible{color:var(--aqua)}.menu-toggle,.cart-toggle{border:0;background:transparent;color:white;position:relative;display:flex;align-items:center;justify-content:center;width:43px;height:43px;border-radius:9px}.cart-toggle{background:#ffffff12}.cart-count{position:absolute;top:-5px;right:-5px;background:var(--orange);color:#222;min-width:21px;height:21px;border-radius:99px;display:grid;place-items:center;font-size:11px;font-weight:800;padding:0 4px}.search{grid-column:1/-1;display:flex;align-items:center;gap:10px;background:#fff;color:var(--ink);border-radius:9px;padding:0 12px;height:42px}.search input{width:100%;border:0;background:transparent;outline:none!important;min-width:0}.search .icon{width:20px;height:20px;color:var(--teal)}.mobile-nav{display:none;border-top:1px solid #ffffff26;padding:10px 18px 16px;gap:5px}.mobile-nav.open{display:grid}.mobile-nav a{padding:10px;border-radius:8px}.mobile-nav a:hover{background:#ffffff14}main{padding-top:var(--head)}
+.hero{position:relative;overflow:hidden;background:radial-gradient(ellipse at 85% 37%,#1c7e7a 0%,#104d5b 34%,#092b3c 74%);color:white;isolation:isolate;min-height:620px}.hero:before{content:"";position:absolute;inset:0;z-index:-1;background:repeating-linear-gradient(155deg,transparent 0 40px,#b4f1e807 41px 42px,transparent 43px 85px)}.hero .wrap{position:relative;z-index:2;padding-top:42px;padding-bottom:265px}.hero-copy{max-width:650px}.hero .eyebrow{color:#9aefdf;display:flex;align-items:center;gap:9px}.hero .eyebrow:before{content:"";width:23px;height:2px;background:var(--aqua)}.hero h1{font-size:clamp(56px,9.8vw,106px);text-transform:uppercase;letter-spacing:-1px;max-width:700px;margin:13px 0 15px}.hero h1 em{font-style:normal;color:var(--aqua)}.hero p{color:#cee7e6;max-width:490px;font-size:15px;margin-bottom:23px}.hero-actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}.hero-actions .btn{padding:15px 21px}.hero-note{font-size:11px;color:#b3d5d5;display:flex;align-items:center;gap:6px}.hero-note .icon{width:16px;height:16px}.fish-stage{position:absolute;bottom:22px;right:-15px;width:min(100%,560px);height:285px;pointer-events:none;z-index:1}.fish-stage svg{width:100%;height:100%;overflow:visible}.swim-a{animation:swim 9s ease-in-out infinite}.swim-b{animation:swim 12s ease-in-out infinite reverse}.swim-c{animation:swim 10s ease-in-out infinite -4s}.swim-d{animation:swim 14s ease-in-out infinite reverse -3s}.bubble{animation:bubble 5s ease-in-out infinite;transform-box:fill-box;transform-origin:center}.bubble:nth-of-type(2n){animation-delay:-2s}@keyframes swim{0%,100%{transform:translate(0,0)}50%{transform:translate(-14px,-9px)}}@keyframes bubble{0%,100%{opacity:.3;transform:translateY(5px)}50%{opacity:.85;transform:translateY(-12px)}}.wave{position:absolute;bottom:-1px;left:0;width:100%;height:41px;overflow:hidden;z-index:3;pointer-events:none}.wave svg{width:200%;height:100%;animation:wave 17s linear infinite}.wave path{fill:var(--bg)}@keyframes wave{to{transform:translateX(-50%)}}
+.trust-strip{background:var(--bg);padding:12px 0 22px}.trust-inner{display:grid;grid-template-columns:1fr 1fr;gap:8px}.trust-item{display:flex;align-items:center;gap:9px;padding:11px 7px;font-weight:800;font-size:11px}.trust-item .icon{color:var(--teal);width:21px;height:21px}.categories{padding:32px 0 48px;position:relative;overflow:hidden}.category-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;position:relative}.category-card{min-height:115px;background:white;border:1px solid var(--line);border-radius:var(--radius);padding:15px 12px;color:var(--ink);text-align:left;display:flex;flex-direction:column;align-items:flex-start;gap:8px;transition:background .2s,border .2s,transform .2s}.category-card:hover,.category-card.active{background:#e2f4ee;border-color:#73b7aa;transform:translateY(-2px)}.category-card .icon{width:32px;height:32px;color:var(--teal)}.category-card strong{font-size:12px;line-height:1.3}.category-card small{font-size:10px;color:var(--muted)}.watermark{position:absolute;right:-80px;top:40px;width:390px;height:180px;color:#238c80;opacity:.055;pointer-events:none}.catalog{padding:46px 0 60px;background:white;position:relative}.catalog .section-head{margin-bottom:20px}.filters{display:flex;gap:8px;overflow-x:auto;scrollbar-width:thin;padding:2px 2px 12px}.chip{white-space:nowrap;border:1px solid var(--line);background:white;color:var(--muted);border-radius:100px;padding:8px 13px;font-size:12px;font-weight:800}.chip.active{color:white;background:var(--navy);border-color:var(--navy)}.results-bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:7px 0 16px;color:var(--muted);font-size:12px}.sort{display:flex;align-items:center;gap:6px}.sort select{border:1px solid var(--line);border-radius:8px;color:var(--ink);background:#fff;padding:6px;max-width:155px;font-size:12px}.product-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.product{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:white;display:flex;flex-direction:column;min-width:0;transition:box-shadow .2s,transform .2s}.product:hover{box-shadow:var(--shadow);transform:translateY(-3px)}.product-visual{aspect-ratio:1 / 1;width:100%;position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(ellipse at 50% 38%,white 0%,#edf3ef 68%,#e5eeea 100%)}.product-visual:after{content:"";position:absolute;inset:auto 12% 11%;height:10%;border-radius:50%;background:#24474714;filter:blur(7px);pointer-events:none}/* Foto quadrada preenchendo toda a largura do card, sem margens internas. */
+.product-visual img{display:block;position:absolute;inset:0;width:100%;height:100%;max-width:none;object-fit:cover;object-position:center;background:#fff;z-index:1}.product-art{width:88%;height:88%;position:relative;z-index:1;filter:drop-shadow(1px 7px 5px #123b3c1f)}.ribbon{position:absolute;top:9px;left:8px;z-index:2;font-size:9px;font-weight:800;padding:4px 7px;border-radius:5px;background:#ffdfc8;color:#7b350e;line-height:1.4}.ribbon.best{background:#d1f0e5;color:#07584e}.product-body{padding:12px 10px;display:flex;flex-direction:column;flex:1;gap:7px}.product-category{color:var(--teal);font-size:9px;font-weight:800;text-transform:uppercase;letter-spacing:.5px;line-height:1.4}.product h3{font-size:14px;font-weight:800}.product p{font-size:11px;color:var(--muted);line-height:1.55;flex:1}.prices{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 7px;margin-top:4px}.price{font-size:clamp(16px,3.7vw,23px);font-weight:800;letter-spacing:-.6px;color:var(--navy)}.old{font-size:10px;color:#62747a;text-decoration:line-through}.add{width:100%;font-size:11px;padding:10px 5px;gap:5px;min-height:44px}.add .icon{width:17px;height:17px}.empty-results{text-align:center;grid-column:1/-1;padding:45px 12px;border:1px dashed var(--line);border-radius:var(--radius);color:var(--muted)}.empty-results .icon{margin:0 auto 10px;width:40px;height:40px;color:var(--teal)}.empty-results h3{color:var(--ink);margin-bottom:6px}.empty-results .btn{margin-top:15px}.benefits{position:relative;background:var(--navy);color:white;padding:70px 0 54px;overflow:hidden}.benefits .wave{top:-1px;bottom:auto;transform:rotate(180deg)}.benefits .wave path{fill:white}.benefits .eyebrow{color:var(--aqua)}.benefits .section-head p{color:#b5d2d4}.benefits-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.benefit{background:#ffffff09;border:1px solid #ffffff21;border-radius:var(--radius);padding:17px 13px}.benefit .icon{color:var(--aqua);width:28px;height:28px;margin-bottom:11px}.benefit h3{font-size:15px;margin-bottom:5px}.benefit p{font-size:12px;color:#bbd4d5}.reviews{padding:55px 0}.review-grid{display:grid;gap:12px}.review{background:white;border:1px solid var(--line);border-radius:var(--radius);padding:22px}.stars{color:#ac590a;font-size:17px;letter-spacing:3px}.review blockquote{margin:12px 0 20px;color:#36525b;font-size:14px}.review-person{display:flex;align-items:center;gap:11px}.avatar{width:39px;height:39px;display:grid;place-items:center;border-radius:50%;background:#dcefe9;color:var(--teal);font-weight:800}.review-person strong,.review-person small{display:block}.review-person small{color:var(--muted);font-size:11px}.review-empty{background:#fff;border:1px solid var(--line);border-radius:var(--radius);padding:26px;text-align:center;color:var(--muted)}.cta{padding:0 0 54px}.cta-box{background:linear-gradient(120deg,#087b75,#07505c);border-radius:22px;padding:27px 23px;color:white;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:15px}.cta-box h2{font-size:38px}.cta-box p{color:#d9f3eb;margin-top:6px}.cta-box>*:not(.watermark){z-index:1}.cta-box .watermark{color:white;opacity:.12;top:0;right:-50px}.cta-box .btn{background:white;color:#07594e}.footer{background:var(--deep);color:#bad0d2;padding:40px 0 20px;position:relative;overflow:hidden}.footer-grid{display:grid;grid-template-columns:1fr 1fr;gap:26px 16px;position:relative}.footer-brand{grid-column:1/-1}.footer .brand-name{color:white}.footer-brand p{max-width:290px;margin-top:16px;font-size:13px}.footer h3{color:white;font-size:14px;margin-bottom:12px}.footer a,.footer address,.footer p{font-size:12px;font-style:normal}.footer-links{display:grid;gap:7px}.footer a:hover{color:var(--aqua)}.footer .watermark{color:#71d9ce;opacity:.075;top:auto;bottom:-20px}.footer-bottom{border-top:1px solid #ffffff1d;padding-top:17px;margin-top:30px;display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;font-size:11px}.float-wa{position:fixed;z-index:25;bottom:calc(18px + env(safe-area-inset-bottom));right:17px;width:56px;height:56px;background:#087947;border:2px solid white;color:white;border-radius:50%;box-shadow:0 7px 25px #005d4744;display:grid;place-items:center}.float-wa .icon{width:29px;height:29px}.float-wa:hover{background:#05663b}.overlay{position:fixed;inset:0;z-index:40;background:#0017238c;opacity:0;visibility:hidden;transition:opacity .23s,visibility .23s}.overlay.open{opacity:1;visibility:visible}.drawer{position:fixed;inset:0 0 0 auto;z-index:50;width:min(100%,455px);height:100%;height:100dvh;background:white;display:flex;flex-direction:column;transform:translateX(105%);visibility:hidden;transition:transform .25s,visibility .25s;box-shadow:-12px 0 50px #001d2930}.drawer.open{transform:translateX(0);visibility:visible}.drawer-head{display:flex;align-items:center;justify-content:space-between;padding:18px 20px;border-bottom:1px solid var(--line);background:var(--navy);color:white}.drawer-head h2{font-size:32px}.drawer-head p{font-size:11px;color:#bed4d5}.close{border:0;background:transparent;color:inherit;width:43px;height:43px;border-radius:9px;display:grid;place-items:center}.close:hover{background:#ffffff20}.drawer-scroll{overflow:auto;flex:1;min-height:0;padding:16px 18px}.cart-empty{text-align:center;padding:45px 10px;color:var(--muted)}.cart-empty .icon{margin:0 auto 14px;width:62px;height:62px;color:var(--teal)}.cart-empty h3{color:var(--navy);margin-bottom:7px}.cart-empty button{margin-top:17px}.cart-line{display:grid;grid-template-columns:70px 1fr auto;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);align-items:start}.cart-thumb{width:70px;height:70px;border-radius:9px;background:#edf3ef;display:grid;place-items:center;overflow:hidden}.cart-thumb img{width:100%;height:100%;object-fit:contain}.cart-thumb svg{width:90%;height:90%}.cart-line h3{font-size:13px}.cart-unit{color:var(--muted);font-size:11px}.qty{display:inline-flex;align-items:center;border:1px solid var(--line);border-radius:8px;margin-top:7px;overflow:hidden}.qty button{background:white;border:0;color:var(--navy);width:35px;height:35px;font-size:20px}.qty button:hover{background:#e2f4ee}.qty span{min-width:24px;text-align:center;font-size:12px;font-weight:800}.cart-line-end{text-align:right}.cart-line-end strong{font-size:13px;white-space:nowrap}.remove{background:transparent;border:0;color:#9c3c2c;display:block;margin:5px 0 0 auto;font-size:11px;padding:7px 0;min-height:34px}.checkout{padding-top:20px}.checkout h3{font-size:17px;margin-bottom:4px}.checkout>p{font-size:12px;color:var(--muted);margin-bottom:12px}.field{display:grid;gap:5px;margin-bottom:12px}.field label{font-size:12px;font-weight:800}.field input,.field textarea,.field select{border:1px solid #bccfcb;border-radius:8px;background:white;color:var(--ink);padding:10px 11px;width:100%;min-height:43px}.field textarea{resize:vertical;min-height:65px}.drawer-foot{padding:14px 18px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:#f6faf8}.total-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;font-weight:800}.total-row strong{font-size:25px;color:var(--navy)}.drawer-foot p{font-size:11px;color:var(--muted);margin-bottom:11px}.drawer-foot .btn{width:100%;font-size:13px}.toast{position:fixed;z-index:70;bottom:calc(85px + env(safe-area-inset-bottom));left:50%;transform:translate(-50%,15px);background:var(--navy);color:white;padding:12px 16px;border-radius:10px;box-shadow:var(--shadow);opacity:0;visibility:hidden;transition:.2s;max-width:calc(100% - 30px);width:max-content;font-size:13px;display:flex;align-items:center;gap:8px;pointer-events:none}.toast.show{opacity:1;visibility:visible;transform:translate(-50%,0)}.toast .icon{color:var(--aqua);width:19px;height:19px}body.locked{overflow:hidden} [hidden]{display:none!important}
+@media(max-width:999px){.head-main>.brand{grid-row:1;grid-column:1}.menu-toggle{grid-row:1;grid-column:2}.cart-toggle{grid-row:1;grid-column:3}.search{grid-row:2;grid-column:1/-1}.hero h1{font-size:clamp(43px,11vw,76px)}}
+@media(min-width:600px){.wrap{width:min(1220px,calc(100% - 56px))}.hero{min-height:570px}.hero .wrap{padding-top:60px}.fish-stage{height:350px;bottom:9px;right:0}.trust-inner{grid-template-columns:repeat(4,1fr)}.category-grid{grid-template-columns:repeat(3,1fr)}.category-card{min-height:128px;padding:18px}.category-card strong{font-size:14px}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}.product-body{padding:15px}.product h3{font-size:16px}.product p{font-size:12px}.add{font-size:12px}.review-grid{grid-template-columns:repeat(3,1fr)}.review{padding:19px}.cta-box{flex-direction:row;align-items:center;justify-content:space-between;padding:32px}.footer-grid{grid-template-columns:repeat(3,1fr)}.footer-brand{grid-column:1/-1}}
+@media(min-width:1000px){:root{--head:101px}.topline{display:block}.head-main{display:flex;gap:28px;padding:14px 0}.brand{min-width:200px}.brand-name{font-size:31px}.brand-slogan{font-size:10px}.brand-mark{width:49px;height:49px}.nav{display:flex}.menu-toggle{display:none}.mobile-nav{display:none!important}.search{margin-left:auto;flex:1;max-width:330px}.hero{min-height:515px}.hero .wrap{padding:71px 0 90px}.hero h1{font-size:clamp(76px,7.8vw,105px);max-width:650px}.hero p{font-size:17px}.fish-stage{width:52%;height:470px;bottom:20px;right:0}.wave{height:52px}.trust-strip{padding:15px 0 22px}.trust-item{justify-content:center;font-size:13px}.trust-item+.trust-item{border-left:1px solid var(--line)}.categories{padding:44px 0 65px}.section-head{margin-bottom:27px}.category-grid{grid-template-columns:repeat(9,minmax(0,1fr));gap:10px}.category-card{min-height:145px;padding:14px 10px}.category-card strong{font-size:12px}.category-card .icon{width:37px;height:37px}.catalog{padding:60px 0 75px}.product-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.product-body{padding:17px;gap:8px}.product h3{font-size:17px}.product p{font-size:13px}.product-category{font-size:10px}.ribbon{font-size:11px;top:12px;left:12px}.old{font-size:12px}.add{font-size:13px}.benefits{padding:85px 0 70px}.benefits-grid{grid-template-columns:repeat(4,1fr);gap:18px}.benefit{padding:24px}.benefit h3{font-size:17px}.benefit p{font-size:13px}.reviews{padding:70px 0}.review-grid{gap:20px}.review{padding:27px}.cta-box{padding:38px 45px}.cta-box h2{font-size:45px}.footer-grid{grid-template-columns:1.35fr .8fr 1fr 1fr;gap:35px}.footer-brand{grid-column:auto}.footer{padding-top:50px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.product .add.sold-out:disabled{opacity:1;background:#ffb184;color:#593721;cursor:not-allowed}.product .add.sold-out:disabled:hover{transform:none;background:#ffb184}
+
+/* Acesso à seção de depoimentos, inclusive no menu móvel. */
+#depoimentos{display:block;visibility:visible;opacity:1;scroll-margin-top:12px;background:var(--bg)}
+#depoimentos .review-grid{display:grid;visibility:visible;opacity:1}
+.reviews-jump{display:flex;justify-content:center;margin:28px 0 0}
+.reviews-jump a{font-weight:800;color:var(--teal);border:1px solid var(--line);border-radius:999px;padding:10px 18px;background:#fff;text-decoration:none}
+.reviews-jump a:hover,.reviews-jump a:focus-visible{color:var(--ink);border-color:var(--teal)}
+@media(min-width:1000px) and (max-width:1199px){.head-main{gap:15px}.nav{gap:12px}.nav a{font-size:12px}.brand{min-width:175px}}
+</style>
+<style>
+.skeleton-card{background:#fff;border:1px solid #e1e9e8;border-radius:18px;padding:14px;min-height:310px;display:grid;gap:14px;align-content:start}.skeleton-card div,.skeleton-card i{display:block;border-radius:10px;background:linear-gradient(90deg,#e4eeeb 25%,#f3f8f6 50%,#e4eeeb 75%);background-size:200% 100%;animation:shimmer 1.3s infinite}.skeleton-card div{width:100%;height:auto;aspect-ratio:1 / 1}.skeleton-card i{height:16px}.skeleton-card i:nth-child(3){width:70%}.skeleton-card i:last-child{height:42px;margin-top:12px}.unavailable{display:block;text-align:center;padding:12px;border-radius:10px;background:#e8eceb;color:#58676a;font-weight:700;margin-top:auto}@keyframes shimmer{to{background-position:-200% 0}}@media(prefers-reduced-motion:reduce){.skeleton-card div,.skeleton-card i{animation:none}}
+</style><style>
+/* Responsividade: mantém a identidade e a foto quadrada sem folgas. */
+.wrap,.head-main,.product-grid,.category-grid,.footer-grid,.benefits-grid{min-width:0}
+.brand>span:last-child,.hero-copy,.product-body,.footer-grid>div,.trust-item,.category-card,.cart-line>div{min-width:0;overflow-wrap:anywhere}
+.head-main .brand-name{line-height:1.02}
+.search{min-width:0}.search input{font-size:16px}
+.product-visual{aspect-ratio:1/1;flex:none}.product-visual img{object-fit:cover;width:100%;height:100%;padding:0;margin:0}
+.product .add{white-space:normal;min-height:46px;line-height:1.25}.product .add .icon{width:17px;height:17px}
+.product-category,.product h3,.product p{overflow-wrap:anywhere}
+.results-bar{flex-wrap:wrap}.filters{max-width:100%;overscroll-behavior-x:contain;scrollbar-color:#b7cbc7 transparent}
+.chip{flex:none;min-height:42px}.category-card{overflow-wrap:anywhere}
+.mobile-nav{max-height:calc(100dvh - var(--head));overflow-y:auto;overscroll-behavior:contain}
+.mobile-nav a{min-height:44px}.cart-toggle,.menu-toggle,.close{min-width:44px;min-height:44px}
+.drawer-scroll{overscroll-behavior:contain}.drawer-head,.drawer-foot{flex:none}.drawer-foot .btn{min-height:48px}
+.field input,.field textarea,.field select{font-size:16px}.cart-thumb img{object-fit:cover}.cart-line{grid-template-columns:70px minmax(0,1fr) auto}
+.qty button{width:40px;height:44px}.remove{min-height:44px}.footer{padding-bottom:calc(75px + env(safe-area-inset-bottom))}
+@media(max-width:599px){
+ .wrap{width:calc(100% - 24px)}.head-main{gap:8px;padding:10px 0}.brand-mark{width:39px;height:39px}.brand-mark .icon{width:29px;height:29px}.brand-name{font-size:24px}.brand-slogan{font-size:10px}.search{height:44px}
+ .hero{min-height:0}.hero .wrap{padding-top:30px;padding-bottom:clamp(190px,60vw,285px)}.hero h1{font-size:clamp(43px,11.5vw,69px)}.hero p{font-size:14px;margin-bottom:18px}.hero-actions{gap:10px}.hero-actions .btn{padding:13px 18px}.fish-stage{width:100%;height:clamp(190px,60vw,285px);right:0;bottom:20px}.wave{height:30px}
+ .trust-strip{padding:7px 0 12px}.trust-item{padding:8px 3px;gap:6px}.categories,.catalog,.reviews{padding:30px 0}.section-head{gap:6px;margin-bottom:18px}.section-head h2{font-size:clamp(32px,8vw,42px)}.category-card{min-height:105px;padding:12px 10px}.category-card strong{font-size:12px}
+ .product-grid{gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}.product{border-radius:12px}.product-body{padding:10px 9px;gap:6px}.product h3{font-size:14px}.product p{font-size:12px;line-height:1.45}.price{font-size:clamp(17px,4.6vw,22px)}.product .add{font-size:11px;padding:8px 5px;gap:4px}.product .add .icon{width:15px;height:15px}.ribbon{top:7px;left:7px;font-size:9px}.sort select{min-height:40px}.filters{padding-bottom:8px}
+ .benefits-grid{gap:9px}.benefit{padding:13px 10px}.footer-grid{gap:20px 12px}.cta-box{padding:22px 16px}.cta-box h2{font-size:32px}.float-wa{width:50px;height:50px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+ .drawer{width:100%;max-width:455px}.drawer-head{padding:12px 14px}.drawer-scroll{padding:12px 14px}.drawer-foot{padding:12px 14px calc(12px + env(safe-area-inset-bottom))}.cart-line{grid-template-columns:56px minmax(0,1fr) auto;gap:8px}.cart-thumb{width:56px;height:56px}.cart-line-end strong{font-size:12px}.total-row strong{font-size:22px}
+}
+@media(max-width:359px){.brand-name{font-size:21px}.brand-slogan{font-size:9px}.head-main{gap:5px}.product-body{padding:9px 7px}.product .add{font-size:10px}.cart-line{grid-template-columns:48px minmax(0,1fr) auto}.cart-thumb{width:48px;height:48px}.qty button{width:33px}.footer-grid{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:600px) and (max-width:1099px){.wrap{width:calc(100% - 40px)}.head-main{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;padding:12px 0}.head-main>.brand{grid-row:1;grid-column:1;min-width:0}.menu-toggle{display:flex;grid-row:1;grid-column:2}.cart-toggle{grid-row:1;grid-column:3}.nav,.topline{display:none}.search{grid-row:2;grid-column:1/-1;margin:0;max-width:none}.mobile-nav.open{display:grid!important}.hero{min-height:0}.hero .wrap{padding:40px 0 310px}.hero h1{font-size:clamp(58px,9vw,85px)}.fish-stage{height:320px;right:0;width:min(100%,570px)}.category-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.product-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.benefits-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.footer-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.footer-brand{grid-column:1/-1}}
+@media(min-width:1100px){.head-main{display:grid;grid-template-columns:minmax(180px,auto) minmax(0,auto) minmax(160px,1fr) 44px;gap:clamp(12px,1.5vw,26px)}.head-main .brand{min-width:0}.nav{gap:clamp(10px,1.3vw,22px)}.nav a{white-space:nowrap}.head-main>.brand{grid-column:1;grid-row:1}.nav{grid-column:2;grid-row:1}.search{grid-column:3;grid-row:1;margin-left:0;max-width:none}.cart-toggle{grid-column:4;grid-row:1}.product-grid{grid-template-columns:repeat(4,minmax(0,1fr))}.filters{flex-wrap:wrap;overflow:visible}.hero-copy{max-width:55%}.hero h1{font-size:clamp(76px,7.8vw,105px)}.footer{padding-bottom:30px}}
+@media(max-height:480px) and (orientation:landscape){.drawer-head{padding:8px 14px}.drawer-foot{padding:8px 14px}.drawer-foot p{display:none}.drawer-head h2{font-size:25px}.float-wa{width:44px;height:44px}}
+@media(hover:none){.product:hover,.category-card:hover,.btn:hover{transform:none;box-shadow:none}}
+</style>
+</head>
+<body>
+<!-- Biblioteca SVG interna: não precisa de imagens ou bibliotecas externas. -->
+<svg class="defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<defs>
+<linearGradient id="fishgreen" x2="0" y2="1"><stop stop-color="#487b50"/><stop offset=".43" stop-color="#a5b75a"/><stop offset="1" stop-color="#e8ce83"/></linearGradient>
+<linearGradient id="fishgold" x2="0" y2="1"><stop stop-color="#af772e"/><stop offset=".47" stop-color="#f5c64d"/><stop offset="1" stop-color="#f8e7a2"/></linearGradient>
+<linearGradient id="fishsilver" x2="0" y2="1"><stop stop-color="#547b79"/><stop offset=".55" stop-color="#a6c4bc"/><stop offset="1" stop-color="#e2e3c7"/></linearGradient>
+<linearGradient id="fishbrown" x2="0" y2="1"><stop stop-color="#526448"/><stop offset=".6" stop-color="#a5a16b"/><stop offset="1" stop-color="#d9d1a0"/></linearGradient>
+<symbol id="i-fish" viewBox="0 0 24 24"><path d="M3 12c4-6 11-6 15 0-4 6-11 6-15 0Zm15 0 4-5v10l-4-5Z"/><path d="M7 12h.01" stroke-width="3"/></symbol>
+<symbol id="i-rod" viewBox="0 0 24 24"><path d="m3 22 3-6L18 2c3 4 3 9 1 13l-1 3c-1 2-4 1-4-1v-1M6 16l3 2M9 12l2 2M13 7l2 2"/><circle cx="7" cy="19" r="2"/></symbol>
+<symbol id="i-reel" viewBox="0 0 24 24"><circle cx="11" cy="10" r="6"/><circle cx="11" cy="10" r="2"/><path d="M11 16v5m-4 0h8M17 10h4v5m-2 0h3M5 6l-2-2"/></symbol>
+<symbol id="i-lure" viewBox="0 0 24 24"><path d="M3 8c6-5 12-2 17 2-4 5-12 7-17 1V8Zm17 2 2-3v6l-2-3ZM9 14v5c0 3-4 3-4 0v-1m10-4v4c0 3 4 3 4 0v-1"/><path d="M6 9h.01" stroke-width="3"/></symbol>
+<symbol id="i-worm" viewBox="0 0 24 24"><path d="M4 18c-3-5 3-8 6-4s8 4 9-1-5-6-8-8c-2-2 1-4 4-2"/><path d="m5 15 2 2m6-3 1 2m4-6 2 1"/></symbol>
+<symbol id="i-hook" viewBox="0 0 24 24"><circle cx="12" cy="4" r="2"/><path d="M12 6v12a5 5 0 0 1-10 0v-4l3 3M17 6h5m-5 4h5m-5 4h3"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="m8 3-6 4 3 5 3-2v11h8V10l3 2 3-5-6-4c0 5-8 5-8 0Z"/></symbol>
+<symbol id="i-box" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="14" rx="2"/><path d="M8 7V4h8v3M3 12h18m-11-2v5h4v-5"/></symbol>
+<symbol id="i-boat" viewBox="0 0 24 24"><path d="M3 14h18l-3 5H6l-3-5Zm5 0V8h8l3 6M10 8V4m-6 18c2-2 4 2 6 0s4 2 6 0 4 2 6 0"/></symbol>
+<symbol id="i-chair" viewBox="0 0 24 24"><path d="m4 3 4 11h11l2-5m-13 5-4 7m5-7 9 7M6 9h10l3 5m-1 0 2 7"/></symbol>
+<symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></symbol>
+<symbol id="i-cart" viewBox="0 0 24 24"><path d="M2 3h3l3 13h11l3-9H6"/><circle cx="9" cy="21" r="1"/><circle cx="19" cy="21" r="1"/></symbol>
+<symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+<symbol id="i-x" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+<symbol id="i-arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="i-truck" viewBox="0 0 24 24"><path d="M2 4h13v13H2zM15 9h4l3 4v4h-7"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="19" r="2"/></symbol>
+<symbol id="i-shield" viewBox="0 0 24 24"><path d="m12 2 9 4v6c0 5-5 8-9 10-4-2-9-5-9-10V6l9-4Z"/><path d="m8 12 3 3 5-6"/></symbol>
+<symbol id="i-wa" viewBox="0 0 24 24"><path d="M20 4a10 10 0 0 0-16 12L2 22l6-2A10 10 0 0 0 20 4Z"/><path d="M8 7c-2 1-1 4 2 7s6 4 7 2l1-2-4-2-1 2c-2-1-3-2-4-4l2-1-2-3-1 1Z"/></symbol>
+<symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="m16 8-3 5-5 3 3-5 5-3Z"/></symbol>
+<!-- Cinco espécies: silhuetas, nadadeiras e padrões distintos. -->
+<symbol id="f-tucunare" viewBox="0 0 310 150"><g stroke="#183f3e" stroke-width="1.6" stroke-linejoin="round"><path d="M103 45 112 15 123 33 139 8 149 31 165 14 174 37 192 24 205 48Z" fill="#789c53"/><path d="M158 103q34 45 63 15l-15-22M105 101l-20 29 48-18" fill="#b48e4c"/><path d="M244 66q36-34 60-26l-5 34 5 35q-29 0-60-25" fill="#9ca64d"/><path d="M16 75Q23 44 85 37q79-27 159 24l15 15-15 18Q156 142 70 114 30 108 16 83L6 78Z" fill="url(#fishgreen)"/><path d="M90 37q-5 40 10 82l18 3q-14-45-8-89ZM145 32q-6 45 10 92l18-4q-11-49-8-87ZM201 43q-4 36 9 64l16-7-8-49Z" fill="#344b35" opacity=".75" stroke="none"/><path d="M75 79q24 9 43 37-28 3-50-19" fill="#b3a253"/><path d="M52 54q-12 24 1 49M15 83l23-5" fill="none"/><circle cx="34" cy="65" r="8" fill="#f0c65d"/><circle cx="34" cy="65" r="4" fill="#142e2c"/><circle cx="247" cy="77" r="11" fill="#e5c35b"/><circle cx="247" cy="77" r="7.5" fill="#253e32"/></g></symbol>
+<symbol id="f-dourado" viewBox="0 0 310 150"><g stroke="#584b32" stroke-width="1.5" stroke-linejoin="round"><path d="M118 44 146 13 179 40M204 44l17-12 10 19M131 101l22 30 24-26" fill="#c78432"/><path d="M250 64 302 20 290 70 302 122 250 86" fill="#d28334"/><path d="M9 71q16-22 62-33 98-24 179 26l14 10-14 12q-84 45-177 22L13 88 3 81Z" fill="url(#fishgold)"/><path d="M65 78q23 2 48 29l-37-4Z" fill="#df9a3c"/><path d="M57 50q-14 24 1 49M7 81l35-5" fill="none"/><g fill="none" stroke="#95662e" opacity=".6"><path d="M79 54q67-10 141 10M77 64q70-6 157 7M78 75q77-2 155 1M80 86q70 5 141-4M88 96q68 6 123-6"/></g><circle cx="32" cy="63" r="7" fill="#f4df91"/><circle cx="32" cy="63" r="3.8" fill="#24352a"/></g></symbol>
+<symbol id="f-tilapia" viewBox="0 0 310 150"><g stroke="#385a5a" stroke-width="1.5" stroke-linejoin="round"><path d="m71 40 10-23 11 9 11-18 12 14 13-17 13 16 17-12 15 15 17-6 27 25" fill="#72918c"/><path d="M112 112q28 34 78 13l30-26" fill="#769a94"/><path d="M237 58 292 33l-4 43 4 38-55-23" fill="#87aaa0"/><path d="M17 76Q42 33 104 25q78-14 133 33l15 16-15 19q-72 61-151 30Q37 110 17 83L8 78Z" fill="url(#fishsilver)"/><g stroke="#537b77" stroke-width="9" opacity=".45"><path d="M87 31q-8 42 8 88M121 24q-9 53 8 100M155 25q-9 52 8 96M190 34q-6 42 6 73M219 48l4 47"/></g><path d="M70 76q22 2 42 36l-36-7Z" fill="#86aaa0"/><path d="M53 51q-12 25 2 48" fill="none"/><circle cx="38" cy="64" r="8" fill="#d2d7ac"/><circle cx="38" cy="64" r="4" fill="#183f3e"/></g></symbol>
+<symbol id="f-traira" viewBox="0 0 310 150"><g stroke="#3d4f38" stroke-width="1.5" stroke-linejoin="round"><path d="M160 51q5-35 47-33l15 38M168 100l35 24 16-26" fill="#777f4e"/><path d="M252 62q32-24 49-18v65q-25 4-49-20" fill="#8d9360"/><path d="M8 65 48 48q100-23 203 14l16 15-17 13Q142 125 53 105L7 86 2 78Z" fill="url(#fishbrown)"/><g fill="#4e5840" opacity=".65"><path d="m73 48 20-5 19 54-17 10Zm46-7 17 0 22 61-19 4Zm46 5 17 3 20 48-16 5Zm43 7 15 5 14 31-14 7Z"/></g><path d="M65 80q26 3 45 28l-39-5" fill="#8d9462"/><path d="M4 79l47 3M52 52q-10 25 1 46" fill="none"/><circle cx="34" cy="62" r="7" fill="#d9bc67"/><circle cx="34" cy="62" r="4" fill="#26352b"/></g></symbol>
+<symbol id="f-pintado" viewBox="0 0 310 150"><g stroke="#3a5351" stroke-width="1.4" stroke-linejoin="round"><path d="M103 49 129 12 152 48M193 51l17-14 14 19M121 100l24 29 22-25" fill="#82938b"/><path d="m250 65 49-40-12 48 12 49-49-34" fill="#8caaa1"/><path d="M10 67Q28 45 74 46q95-16 176 19l15 12-15 13Q151 117 65 104 19 101 9 85L2 76Z" fill="url(#fishsilver)"/><g fill="#36514e" stroke="none" opacity=".82"><ellipse cx="78" cy="58" rx="5" ry="3"/><ellipse cx="95" cy="77" rx="5" ry="4"/><ellipse cx="118" cy="57" rx="6" ry="4"/><ellipse cx="136" cy="83" rx="6" ry="4"/><ellipse cx="157" cy="62" rx="5" ry="4"/><ellipse cx="178" cy="88" rx="6" ry="4"/><ellipse cx="197" cy="66" rx="5" ry="4"/><ellipse cx="218" cy="80" rx="6" ry="4"/><ellipse cx="72" cy="94" rx="4" ry="3"/><ellipse cx="152" cy="100" rx="4" ry="3"/><ellipse cx="237" cy="69" rx="4" ry="3"/></g><path d="M18 80Q-7 89 1 105M29 84Q6 112 0 132M25 75Q1 62 1 45" fill="none" stroke="#b6c7ae" stroke-width="2"/><path d="M63 79q23 3 41 26l-34-4" fill="#91aaa1"/><circle cx="32" cy="64" r="5" fill="#d6ca89"/><circle cx="32" cy="64" r="2.8" fill="#26352b"/></g></symbol>
+</defs></svg>
+<a class="skip" href="#produtos">Pular para produtos</a>
+<header class="header" id="header">
+<div class="topline"><div class="wrap"><span>Equipamentos para quem vive a pesca.</span><span>Compra prática • Atendimento direto pelo WhatsApp</span></div></div>
+<div class="wrap head-main">
+<a class="brand" href="#inicio" aria-label="Início"><span class="brand-mark"><svg class="icon"><use href="#i-fish"/></svg></span><span><span class="brand-name" data-loja="nome">Rota da Pesca</span><span class="brand-slogan" data-loja="slogan">Tudo para a sua pescaria</span></span></a>
+<nav class="nav" aria-label="Menu principal"><a href="#inicio">Início</a><a href="#produtos">Produtos</a><a href="#categorias">Categorias</a><a href="#depoimentos">Depoimentos</a><a href="#contato">Contato</a></nav>
+<form class="search" id="searchForm" role="search"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg><label class="sr-only" for="searchInput">Buscar produtos</label><input id="searchInput" type="search" placeholder="Busque varas, iscas, molinetes..." autocomplete="off"></form>
+<button class="menu-toggle" id="menuToggle" aria-label="Abrir menu" aria-expanded="false" aria-controls="mobileNav"><svg class="icon"><use href="#i-menu"/></svg></button>
+<button class="cart-toggle" id="cartToggle" aria-label="Abrir carrinho, 0 itens" aria-controls="drawer" aria-expanded="false"><svg class="icon"><use href="#i-cart"/></svg><span class="cart-count" id="cartCount">0</span></button>
+</div><nav id="mobileNav" class="mobile-nav" aria-label="Menu móvel"><a href="#inicio">Início</a><a href="#produtos">Produtos</a><a href="#categorias">Categorias</a><a href="#depoimentos">Depoimentos</a><a href="#contato">Contato</a></nav>
+</header>
+<main id="main">
+<section id="inicio" class="hero">
+<div class="wrap"><div class="hero-copy"><span class="eyebrow">Sua próxima aventura começa aqui</span><h1>Na água.<br>Na natureza.<br><em>Na pesca.</em></h1><p>Da primeira fisgada à grande aventura, encontre os equipamentos certos para aproveitar cada momento à beira d’água.</p><div class="hero-actions"><a class="btn btn-orange" href="#produtos">Ver produtos <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a><span class="hero-note"><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg> Pedido fácil pelo WhatsApp</span></div></div></div>
+<div class="fish-stage" aria-hidden="true"><svg viewBox="0 0 630 460" xmlns="http://www.w3.org/2000/svg"><defs><radialGradient id="glow"><stop stop-color="#88ddc7" stop-opacity=".22"/><stop offset="1" stop-color="#88ddc7" stop-opacity="0"/></radialGradient></defs><ellipse cx="340" cy="230" rx="315" ry="225" fill="url(#glow)"/><g fill="none" stroke="#96f1df" opacity=".19"><ellipse cx="350" cy="240" rx="270" ry="155"/><ellipse cx="350" cy="240" rx="220" ry="123"/><path d="M30 120q100-45 200 0t200 0 200 0M0 345q100-45 200 0t200 0 200 0"/></g><g class="swim-b" opacity=".67"><use href="#f-dourado" x="295" y="22" width="287" height="140"/></g><g class="swim-c" opacity=".8"><use href="#f-tilapia" x="100" y="12" width="210" height="125"/></g><g class="swim-d" opacity=".78"><use href="#f-traira" x="34" y="314" width="245" height="110"/></g><g class="swim-b" opacity=".85"><use href="#f-pintado" x="287" y="302" width="315" height="150"/></g><g class="swim-a"><use href="#f-tucunare" x="98" y="115" width="490" height="236"/></g><g fill="none" stroke="#a6e7dc" stroke-width="1.6"><circle class="bubble" cx="68" cy="150" r="8"/><circle class="bubble" cx="49" cy="121" r="4"/><circle class="bubble" cx="86" cy="90" r="12"/><circle class="bubble" cx="574" cy="282" r="8"/><circle class="bubble" cx="602" cy="247" r="4"/><circle class="bubble" cx="270" cy="31" r="6"/></g></svg></div>
+<div class="wave" aria-hidden="true"><svg viewBox="0 0 1440 50" preserveAspectRatio="none"><path d="M0 22Q180-12 360 22T720 22 1080 22 1440 22V50H0Z"/></svg></div>
+</section>
+<div class="trust-strip"><div class="wrap trust-inner"><span class="trust-item"><svg class="icon"><use href="#i-truck"/></svg> Entrega combinada</span><span class="trust-item"><svg class="icon"><use href="#i-shield"/></svg> Qualidade em primeiro lugar</span><span class="trust-item"><svg class="icon"><use href="#i-wa"/></svg> Atendimento humano</span><span class="trust-item"><svg class="icon"><use href="#i-fish"/></svg> Para todos os estilos de pesca</span></div></div>
+<section class="categories" id="categorias"><svg class="watermark" aria-hidden="true"><use href="#f-tilapia" width="100%" height="100%"/></svg><div class="wrap"><div class="section-head"><span class="eyebrow">Encontre o que precisa</span><h2>Explore por categoria</h2><p>Do anzol ao equipamento náutico, prepare sua próxima pescaria.</p></div><div class="category-grid" id="categoryGrid"></div></div></section>
+<section class="catalog" id="produtos"><div class="wrap"><div class="section-head"><span class="eyebrow">Escolha seu equipamento</span><h2>Produtos para sua pescaria</h2><p>Varas de pesca, iscas, molinetes e muito mais. Monte seu pedido do seu jeito.</p></div><div id="filters" class="filters" aria-label="Filtrar produtos por categoria"></div><div class="results-bar"><span id="resultCount" role="status"></span><label class="sort">Ordenar <select id="sort"><option value="default">Destaques</option><option value="low">Menor preço</option><option value="high">Maior preço</option><option value="name">Nome (A–Z)</option></select></label></div><div id="productGrid" class="product-grid"></div><noscript>Ative o JavaScript para visualizar o catálogo e usar o carrinho.</noscript><div class="reviews-jump"><a href="#depoimentos">Ver depoimentos <span aria-hidden="true">↓</span></a></div></div></section>
+<section class="benefits"><div class="wave" aria-hidden="true"><svg viewBox="0 0 1440 50" preserveAspectRatio="none"><path d="M0 22Q180-12 360 22T720 22 1080 22 1440 22V50H0Z"/></svg></div><svg class="watermark" aria-hidden="true"><use href="#f-dourado" width="100%" height="100%"/></svg><div class="wrap"><div class="section-head"><span class="eyebrow">Mais que uma loja</span><h2>Por que pescar com a gente?</h2><p>Queremos facilitar sua aventura, da escolha do equipamento até a hora de lançar a linha.</p></div><div class="benefits-grid"><article class="benefit"><svg class="icon"><use href="#i-truck"/></svg><h3>Entrega rápida</h3><p>Consulte disponibilidade, prazo e frete para a sua região.</p></article><article class="benefit"><svg class="icon"><use href="#i-wa"/></svg><h3>Atendimento direto</h3><p>Converse com a gente pelo WhatsApp, sem complicação.</p></article><article class="benefit"><svg class="icon"><use href="#i-shield"/></svg><h3>Produtos de qualidade</h3><p>Equipamentos para diferentes estilos e experiências de pesca.</p></article><article class="benefit"><svg class="icon"><use href="#i-compass"/></svg><h3>Dicas de pescadores</h3><p>Peça ajuda para escolher a isca, a vara e os acessórios ideais.</p></article></div></div></section>
+<section class="reviews" id="depoimentos" aria-labelledby="reviewsTitle"><div class="wrap"><div class="section-head"><span class="eyebrow">Histórias à beira d’água</span><h2 id="reviewsTitle">Quem pesca, recomenda</h2></div><div class="review-empty"><p>Em breve, avaliações dos nossos clientes.</p></div></div></section>
+<section class="cta"><div class="wrap cta-box"><svg class="watermark" aria-hidden="true"><use href="#f-traira" width="100%" height="100%"/></svg><div><h2>Não sabe por onde começar?</h2><p>Conte como é sua pescaria. A gente ajuda a montar seu equipamento.</p></div><button type="button" class="btn" data-wa><svg class="icon"><use href="#i-wa"/></svg> Fale com a gente</button></div></section>
+</main>
+<footer class="footer" id="contato"><svg class="watermark" aria-hidden="true"><use href="#f-pintado" width="100%" height="100%"/></svg><div class="wrap"><div class="footer-grid"><div class="footer-brand"><a class="brand" href="#inicio"><span class="brand-mark"><svg class="icon"><use href="#i-fish"/></svg></span><span><span class="brand-name" data-loja="nome">Rota da Pesca</span><span class="brand-slogan" data-loja="slogan">Tudo para a sua pescaria</span></span></a><p>Para quem encontra na água um jeito de viver grandes aventuras.</p></div><div><h3>Navegação</h3><div class="footer-links"><a href="#inicio">Início</a><a href="#produtos">Produtos</a><a href="#categorias">Categorias</a><a href="#depoimentos">Depoimentos</a><a href="#contato">Contato</a></div></div><div><h3>Atendimento</h3><div class="footer-links"><a href="#" data-wa>WhatsApp</a><span id="footerPhone">Número a configurar</span><a id="emailLink" hidden></a><p data-loja="horario"></p><address data-loja="endereco"></address></div></div><div><h3>Redes sociais</h3><div class="footer-links"><a id="instagramLink" target="_blank" rel="noopener noreferrer" hidden>Instagram</a><a id="facebookLink" target="_blank" rel="noopener noreferrer" hidden>Facebook</a><span id="socialPlaceholder">Perfis a configurar</span></div><h3 style="margin-top:18px">Pagamento</h3><p>Pix · Cartão · Dinheiro</p></div></div><div class="footer-bottom"><span>© <span id="year"></span> <span data-loja="nome"></span>. Todos os direitos reservados.</span><span>Valores e disponibilidade sujeitos à confirmação.</span></div></div></footer>
+<button class="float-wa" data-wa aria-label="Fale pelo WhatsApp" title="Fale pelo WhatsApp"><svg class="icon"><use href="#i-wa"/></svg></button>
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-labelledby="cartTitle" inert>
+<div class="drawer-head"><div><h2 id="cartTitle">Meu carrinho</h2><p id="cartInfo">0 itens</p></div><button class="close" id="closeCart" aria-label="Fechar carrinho"><svg class="icon"><use href="#i-x"/></svg></button></div>
+<div class="drawer-scroll" id="drawerScroll"><div id="cartItems"></div><form id="checkout" class="checkout" hidden><h3>Seus dados para o pedido</h3><p>Preencha para enviar o pedido à loja pelo WhatsApp.</p><div class="field"><label for="customer">Seu nome *</label><input id="customer" name="customer" autocomplete="name" required maxlength="100" placeholder="Nome completo"></div><div class="field"><label for="address">Endereço e cidade *</label><textarea id="address" name="address" autocomplete="street-address" required maxlength="300" placeholder="Rua, número, bairro, cidade e UF"></textarea></div><div class="field"><label for="payment">Forma de pagamento *</label><select id="payment" name="payment" required><option value="">Selecione</option><option>Pix</option><option>Cartão</option><option>Dinheiro</option></select></div></form></div>
+<div class="drawer-foot"><div class="total-row"><span>Total dos produtos</span><strong id="cartTotal">R$ 0,00</strong></div><p>Frete, prazo e disponibilidade serão confirmados pela loja.</p><button class="btn btn-green" id="checkoutBtn" type="submit" form="checkout" disabled><svg class="icon"><use href="#i-wa"/></svg> Finalizar pedido pelo WhatsApp</button></div>
+</aside><div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script>
+/* =========================================================
+   ILUSTRAÇÕES DE PRODUTOS — SVG vetorial incorporado.
+   Substituição por foto: basta preencher imagem no catálogo.
+   ========================================================= */
+const art = {
+rod: c=>`<g transform="rotate(-24 120 85)"><path d="M23 85H218" stroke="#233e42" stroke-width="4" stroke-linecap="round"/><path d="M25 85h55" stroke="#263a3c" stroke-width="14" stroke-linecap="round"/><path d="M31 85h37" stroke="${c}" stroke-width="9" stroke-dasharray="3 2"/><path d="M80 85h35" stroke="${c}" stroke-width="5"/><g fill="none" stroke="#788d90" stroke-width="2"><ellipse cx="112" cy="91" rx="5" ry="7"/><ellipse cx="150" cy="90" rx="4" ry="5"/><ellipse cx="181" cy="89" rx="3" ry="4"/><ellipse cx="211" cy="88" rx="2" ry="3"/></g><path d="M87 85v14" stroke="#334c4e" stroke-width="5"/><circle cx="87" cy="109" r="15" fill="#25454a"/><circle cx="87" cy="109" r="10" fill="${c}"/><circle cx="87" cy="109" r="5" fill="#d2ddda"/></g>`,
+reel:c=>`<g stroke="#294348" stroke-width="3" stroke-linejoin="round"><path d="M101 38h46v9h-19v28h-14V47h-13Z" fill="#364c50"/><path d="M100 68q22-10 39 8l-4 49-25 10-19-22Z" fill="#476166"/><ellipse cx="99" cy="106" rx="34" ry="33" fill="#334e52"/><ellipse cx="96" cy="106" rx="24" ry="28" fill="${c}"/><ellipse cx="93" cy="106" rx="15" ry="24" fill="#d9c99b"/><path d="M72 79q-45 34 0 58" fill="none" stroke="#8fa5a4" stroke-width="5"/><path d="M138 97h30l15-19" fill="none" stroke="#526b70" stroke-width="7"/><rect x="178" y="65" width="20" height="15" rx="7" fill="#233a3f"/></g>`,
+baitcast:c=>`<g stroke="#263f43" stroke-width="3"><path d="M49 79q7-35 55-39h33q37 5 45 42l-8 32q-12 22-68 19-44-1-57-24Z" fill="#334d50"/><ellipse cx="85" cy="88" rx="31" ry="38" fill="${c}"/><ellipse cx="86" cy="88" rx="18" ry="23" fill="#263e43"/><rect x="112" y="55" width="39" height="56" rx="9" fill="#aebeb8"/><path d="M118 65h26m-26 9h26m-26 9h26m-26 9h26" stroke="${c}"/><path d="M178 91h21m0-25v50" stroke="#566e70" stroke-width="6"/><rect x="188" y="52" width="23" height="19" rx="8" fill="#263f43"/><rect x="188" y="113" width="23" height="19" rx="8" fill="#263f43"/></g>`,
+lure:c=>`<g transform="rotate(-10 120 85)"><path d="M29 77q34-32 104-21l55 15 15-9-5 14 5 13-15-7q-87 37-158 5Z" fill="${c}" stroke="#374b4b" stroke-width="2"/><path d="M30 82q77 20 157-4-45 28-112 18-25-3-45-9Z" fill="#f5d7a5"/><path d="M33 74q78-25 154-3" stroke="#3c6158" stroke-width="7" fill="none"/><circle cx="49" cy="77" r="8" fill="#f5d7a5"/><circle cx="49" cy="77" r="4" fill="#21373b"/><path d="m33 88-24 17 31-6" fill="#bdceca" stroke="#738e8c"/><g fill="none" stroke="#536c72" stroke-width="2.7"><path d="M86 99v18q-1 17-13 7v-7m13 0q3 17 14 7v-7M166 96v18q-1 17-13 7v-7m13 0q3 17 14 7v-7"/></g></g>`,
+soft:c=>`<g stroke-linecap="round" fill="none" stroke-width="13"><path d="M35 50q55-24 116 3 47 21 39-8" stroke="${c}"/><path d="M30 82q62-24 121 3 47 21 39-8" stroke="#e79954"/><path d="M35 115q55-24 116 3 47 21 39-8" stroke="#598e7a"/></g><g fill="#cfe6cf"><circle cx="38" cy="49" r="2"/><circle cx="33" cy="81" r="2"/><circle cx="38" cy="114" r="2"/></g>`,
+bait:c=>`<g stroke="#65766e" stroke-width="2"><path d="M75 24h90l7 20-4 91-12 10H83l-11-10-4-91Z" fill="#e4e4ce"/><path d="M68 44h104l-2 20H70Z" fill="${c}"/><rect x="79" y="66" width="82" height="49" rx="5" fill="${c}"/><path d="M90 91q15-16 42 0-27 16-42 0Zm42 0 12-8v16Z" fill="#f6ebc9" stroke="none"/><path d="M75 30h90m-89 109h88" stroke="#a8b5a6" stroke-dasharray="3 2"/></g><g fill="${c}"><ellipse cx="53" cy="138" rx="7" ry="4"/><ellipse cx="62" cy="148" rx="6" ry="4"/><ellipse cx="183" cy="139" rx="7" ry="4"/></g>`,
+hook:c=>`<g fill="none" stroke="${c}" stroke-width="5" stroke-linecap="round"><g transform="translate(45 17)"><circle cx="20" cy="10" r="7"/><path d="M20 17v67q0 30 27 30T74 87V71l-10 13"/></g><g transform="translate(119 38) scale(.72)"><circle cx="20" cy="10" r="7"/><path d="M20 17v67q0 30 27 30T74 87V71l-10 13"/></g><g transform="translate(165 20) scale(.5)"><circle cx="20" cy="10" r="7"/><path d="M20 17v67q0 30 27 30T74 87V71l-10 13"/></g></g>`,
+line:c=>`<g stroke="#334c4e" stroke-width="2"><path d="M67 52h106v68H67Z" fill="${c}"/><ellipse cx="120" cy="120" rx="63" ry="22" fill="#344e50"/><path d="M69 63h102M69 71h102M69 79h102M69 87h102M69 95h102M69 103h102M69 111h102" stroke="#eff2d9" opacity=".55"/><ellipse cx="120" cy="50" rx="63" ry="24" fill="#435d5f"/><ellipse cx="120" cy="50" rx="27" ry="11" fill="#dbe5dd"/><ellipse cx="120" cy="50" rx="12" ry="5" fill="#344e50"/><path d="M170 83q60 2 31 42t-29-1" fill="none" stroke="${c}" stroke-width="3"/></g>`,
+shirt:c=>`<g stroke="#35565e" stroke-width="2" stroke-linejoin="round"><path d="m91 28-40 16-33 69 28 12 26-53v78h96V72l26 53 28-12-33-69-40-16q-29 24-58 0Z" fill="${c}"/><path d="M91 28q29 35 58 0l-7-5q-22 19-44 0Z" fill="#d7e8e4"/><path d="m51 44 21 28m117-28-21 28M77 132q43-25 86 0" stroke="#b3d6d6" stroke-width="4" fill="none"/><path d="M99 73q12-12 32 0-20 12-32 0Zm32 0 8-6v12Z" fill="#d4ece6" stroke="none"/></g>`,
+cap:c=>`<g stroke="#476058" stroke-width="2"><path d="M51 90q0-64 69-64t69 64l-4 48-35 8-12-42Z" fill="${c}"/><path d="M51 90q58 10 105 0 25 6 45 24-55 21-120 4Z" fill="#a4b99d"/><path d="M120 26v68M80 37q-20 23-16 53M161 38q17 22 16 52" fill="none" opacity=".6"/><path d="M103 62q12-10 27 0-15 10-27 0Zm27 0 8-5v10Z" fill="#e7e7cf" stroke="none"/></g>`,
+box:c=>`<g stroke="#38595b" stroke-width="2" stroke-linejoin="round"><path d="M43 61 72 37h111l23 24v66l-28 19H43Z" fill="${c}"/><path d="M43 61h135v85H43Z" fill="${c}"/><path d="M43 61 72 37h111l-5 24Z" fill="#b0c9c2"/><path d="M178 61 206 61v66l-28 19Z" fill="#406665"/><path d="M43 83h135m-135 21h135" stroke="#a2c0ba"/><path d="M95 37V25h52v12" fill="none" stroke-width="7"/><rect x="98" y="74" width="25" height="18" rx="3" fill="#e9bc73"/></g>`,
+bag:c=>`<g stroke="#42564a" stroke-width="2"><path d="M75 57q0-38 45-38t45 38" fill="none" stroke-width="10"/><rect x="36" y="52" width="168" height="92" rx="17" fill="${c}"/><path d="M36 72h168" stroke="#d3dfc1" stroke-width="3"/><rect x="60" y="87" width="120" height="45" rx="8" fill="#8b9d78"/><path d="M65 97h110" stroke="#40564b" stroke-width="3" stroke-dasharray="3 2"/><path d="M51 55q25-54 69-30t70 32" fill="none" stroke="#344a42" stroke-width="6"/></g>`,
+vest:c=>`<g stroke="#754c32" stroke-width="2" stroke-linejoin="round"><path d="M69 24h35l16 35 16-35h35l20 54-14 70H63L49 78Z" fill="${c}"/><path d="M120 59v89M73 28l14 47h-30m110-47-14 47h30" fill="none"/><path d="M63 96h114M65 124h110" stroke="#314447" stroke-width="10"/><rect x="110" y="90" width="20" height="13" rx="2" fill="#c8d4c9"/><rect x="110" y="118" width="20" height="13" rx="2" fill="#c8d4c9"/><path d="M78 49h13m58 0h13" stroke="#eee9d1" stroke-width="8"/></g>`,
+paddle:c=>`<g transform="rotate(-32 120 85)" stroke="#34535a" stroke-width="2"><path d="M40 85h160" stroke="#516c70" stroke-width="9"/><path d="M41 78 28 57 5 65v40l23 8 13-21Z" fill="${c}"/><path d="M199 78l13-21 23 8v40l-23 8-13-21Z" fill="${c}"/><path d="M18 73v23m204-23v23" stroke="#a6cfce" stroke-width="3"/></g>`,
+chair:c=>`<g stroke="#40585b" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"><path d="m68 24 23 73 65 0 21-73m-86 73-38 55m38-55 70 55m-5-55 33 55m-33-55-76 55" fill="none"/><path d="m68 24 109 0-13 62-78 0Z" fill="${c}" stroke-width="2"/><path d="M85 84h80l-8 23H91Z" fill="${c}" stroke-width="2"/><path d="M50 71h35m80 0h35m-150 0 16 32m134-32-16 32" stroke-width="6"/><circle cx="190" cy="71" r="8" fill="#b4d2cb" stroke-width="2"/></g>`,
+cooler:c=>`<g stroke="#42616a" stroke-width="2" stroke-linejoin="round"><path d="M46 55h148l-9 83H55Z" fill="${c}"/><path d="M44 44h152l9 15-10 13H45L35 59Z" fill="#d8e5e3"/><path d="M74 45V26h92v19" stroke="#526f76" stroke-width="8" fill="none"/><rect x="107" y="65" width="26" height="16" rx="3" fill="#b6c7c5"/><path d="M64 98h112m-109 10h106" stroke="#c2dbdc" opacity=".65"/><path d="M57 137h126" stroke-width="5"/></g>`
+};
+/* =========================================================
+   FUNCIONAMENTO DA LOJA — filtros, carrinho e WhatsApp.
+   Não precisa alterar esta parte para editar os produtos.
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const icon = name => `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const norm = value => String(value ?? '').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const currency = new Intl.NumberFormat('pt-BR',{style:'currency',currency:'BRL'});
+const money = cents => currency.format(cents/100);
+const cents = product => Math.round(product.preco*100);
+const productById = new Map(PRODUTOS.map(p=>[String(p.id),p]));
+const categoryById = new Map(CATEGORIAS.map(c=>[c.id,c]));
+const STORAGE_KEY = 'rota-da-pesca-carrinho-v2:' + SUPABASE_URL;
+let catalogState = 'loading', syncError = false, db, pendingSync, refreshTimer, configLoaded = false;
+let category = 'all', search = '', cart = {}, toastTimer, previousFocus;
+function loadCart(){
+  try { const raw = JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}');
+    if(raw && typeof raw==='object') for(const [id,qty] of Object.entries(raw)) if(/^[0-9a-f-]{36}$/i.test(id)&&Number.isInteger(qty)&&qty>0) cart[id]=Math.min(qty,999);
+  } catch(e) { /* Navegador bloqueou armazenamento; carrinho em memória. */ }
+}
+function saveCart(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(cart))}catch(e){/* Mantém em memória. */}}
+function svgArt(p){return `<svg class="product-art" viewBox="0 0 240 170" aria-hidden="true">${(art[p.arte]||art.box)(/^#[0-9a-f]{6}$/i.test(p.cor||'')?p.cor:'#40857c')}</svg>`}
+function visual(p){return svgArt(p)+(p.imagem?`<img src="${esc(p.imagem)}" alt="${esc(p.nome)}" loading="lazy">`:'')}
+function bindImages(container){container.querySelectorAll('img').forEach(img=>{const fallback=()=>img.remove();img.addEventListener('error',fallback,{once:true});if(img.complete&&!img.naturalWidth)fallback();})}
+function categoryName(p){return categoryById.get(p.categoria)?.nome || p.categoria;}
+function renderCategories(){
+  $('categoryGrid').innerHTML=CATEGORIAS.map(c=>`<button type="button" class="category-card${category===c.id?' active':''}" data-category="${esc(c.id)}" aria-pressed="${category===c.id}">${icon(c.icon)}<strong>${esc(c.nome)}</strong><small>${PRODUTOS.filter(p=>p.categoria===c.id).length} produtos</small></button>`).join('');
+  $('filters').innerHTML=[{id:'all',nome:'Todos'},...CATEGORIAS].map(c=>`<button type="button" class="chip${category===c.id?' active':''}" data-filter="${esc(c.id)}" aria-pressed="${category===c.id}">${esc(c.nome)}</button>`).join('');
+}
+function syncCategories(){
+  document.querySelectorAll('[data-category],[data-filter]').forEach(b=>{const active=(b.dataset.category||b.dataset.filter)===category;b.classList.toggle('active',active);b.setAttribute('aria-pressed',String(active))});
+}
+function renderProducts(){
+  if(catalogState==='loading'){$('resultCount').textContent='Carregando catálogo…';$('productGrid').innerHTML=Array.from({length:8},()=>'<div class="skeleton-card" aria-hidden="true"><div></div><i></i><i></i><i></i></div>').join('');return;}
+  if(catalogState==='error'){$('resultCount').textContent='Catálogo indisponível';$('productGrid').innerHTML='<div class="empty-results"><h3>Não foi possível carregar os produtos</h3><p>Verifique a conexão ou tente novamente.</p><button class="btn btn-orange" data-retry>Tentar novamente</button></div>';return;}
+  const terms=norm(search).trim().split(/\s+/).filter(Boolean);
+  let list=PRODUTOS.filter(p=>(category==='all'||p.categoria===category)&&terms.every(t=>norm(`${p.nome} ${p.descricao} ${categoryName(p)}`).includes(t)));
+  const sort=$('sort').value;
+  if(sort==='default')list.sort((a,b)=>(VISUAL_ORIGINAL[a.nome]?.ordem??9999)-(VISUAL_ORIGINAL[b.nome]?.ordem??9999));
+  if(sort==='low')list.sort((a,b)=>a.preco-b.preco);
+  if(sort==='high')list.sort((a,b)=>b.preco-a.preco);
+  if(sort==='name')list.sort((a,b)=>a.nome.localeCompare(b.nome,'pt-BR'));
+  $('resultCount').textContent=`${list.length} ${list.length===1?'produto encontrado':'produtos encontrados'}${syncError?' · Atualização indisponível':''}`;
+  $('productGrid').innerHTML=list.length?list.map(p=>`<article class="product"><div class="product-visual">${visual(p)}${p.selo?`<span class="ribbon${p.selo==='Mais vendido'?' best':''}">${esc(p.selo)}</span>`:''}</div><div class="product-body"><span class="product-category">${esc(categoryName(p))}</span><h3>${esc(p.nome)}</h3><p>${esc(p.descricao)}</p><div class="prices"><strong class="price">${money(cents(p))}</strong>${p.antigo>p.preco?`<span class="old">${money(Math.round(p.antigo*100))}</span>`:''}</div>${p.estoque>0?`<button type="button" class="btn btn-orange add" data-add="${esc(p.id)}" aria-label="Adicionar ${esc(p.nome)} ao carrinho">${icon('cart')} Adicionar ao carrinho</button>`:`<button type="button" class="btn btn-orange add sold-out" disabled aria-label="${esc(p.nome)} indisponível">${icon('cart')} Indisponível</button>`}</div></article>`).join(''):`<div class="empty-results">${icon('search')}<h3>Nenhum produto encontrado</h3><p>Tente buscar outro termo ou ver todas as categorias.</p><button type="button" class="btn btn-outline" data-reset>Limpar filtros</button></div>`;
+  bindImages($('productGrid'));
+}
+function setCategory(id,scroll=false){category=id;syncCategories();renderProducts();if(scroll)$('produtos').scrollIntoView({behavior:'smooth'})}
+function resetFilters(){search='';$('searchInput').value='';$('sort').value='default';setCategory('all')}
+function toast(message){clearTimeout(toastTimer);$('toast').innerHTML=icon('check')+`<span>${esc(message)}</span>`;$('toast').classList.add('show');toastTimer=setTimeout(()=>$('toast').classList.remove('show'),3000)}
+function cartEntries(){return Object.entries(cart).map(([id,qty])=>({p:productById.get(id),qty})).filter(e=>e.p&&e.qty>0)}
+function cartTotal(){return cartEntries().reduce((sum,{p,qty})=>sum+cents(p)*qty,0)}
+function renderCart(){
+  const entries=cartEntries(), count=entries.reduce((sum,e)=>sum+e.qty,0);
+  $('cartCount').textContent=count;$('cartToggle').setAttribute('aria-label',`Abrir carrinho, ${count} itens`);$('cartInfo').textContent=`${count} ${count===1?'item':'itens'}`;$('cartTotal').textContent=money(cartTotal());
+  $('checkout').hidden=!count;$('checkoutBtn').disabled=!count||syncError||!configLoaded||catalogState!=='ready';
+  $('cartItems').innerHTML=entries.length?entries.map(({p,qty})=>`<div class="cart-line"><div class="cart-thumb">${visual(p)}</div><div><h3>${esc(p.nome)}</h3><span class="cart-unit">${money(cents(p))} / un.</span><div class="qty"><button type="button" data-minus="${esc(p.id)}" aria-label="Diminuir quantidade de ${esc(p.nome)}">−</button><span>${qty}</span><button type="button" data-plus="${esc(p.id)}" aria-label="Aumentar quantidade de ${esc(p.nome)}" ${qty>=p.estoque?'disabled':''}>+</button></div></div><div class="cart-line-end"><strong>${money(cents(p)*qty)}</strong><button type="button" class="remove" data-remove="${esc(p.id)}" aria-label="Remover ${esc(p.nome)}">Remover</button></div></div>`).join(''):`<div class="cart-empty">${icon('cart')}<h3>Seu carrinho está vazio!</h3><p>Que tal escolher os equipamentos para sua próxima pescaria?</p><button type="button" class="btn btn-orange" data-continue>Explorar produtos</button></div>`;
+  bindImages($('cartItems'));
+}
+function updateCart(id,delta){const p=productById.get(id);if(!p)return false;const next=(cart[id]||0)+delta;if(next>p.estoque){toast('Quantidade máxima disponível em estoque.');return false;}if(next<=0)delete cart[id];else cart[id]=next;saveCart();renderCart();return true;}
+function addProduct(id){if(updateCart(id,1))toast('Produto adicionado!')}
+function openCart(){previousFocus=document.activeElement;closeMenu();$('drawer').inert=false;$('drawer').classList.add('open');$('overlay').classList.add('open');document.body.classList.add('locked');$('cartToggle').setAttribute('aria-expanded','true');$('header').inert=true;$('main').inert=true;document.querySelector('.footer').inert=true;document.querySelector('.float-wa').inert=true;$('closeCart').focus()}
+function closeCart(){if(!$('drawer').classList.contains('open'))return;$('drawer').classList.remove('open');$('overlay').classList.remove('open');document.body.classList.remove('locked');$('drawer').inert=true;$('header').inert=false;$('main').inert=false;document.querySelector('.footer').inert=false;document.querySelector('.float-wa').inert=false;$('cartToggle').setAttribute('aria-expanded','false');if(previousFocus?.isConnected)previousFocus.focus();else $('cartToggle').focus()}
+function closeMenu(){$('mobileNav').classList.remove('open');$('menuToggle').setAttribute('aria-expanded','false');$('menuToggle').setAttribute('aria-label','Abrir menu')}
+function phoneValid(){return /^55\d{10,11}$/.test(WHATSAPP)}
+function whatsapp(message){
+  if(!phoneValid()){toast('WhatsApp ainda não configurado pela loja.');return false;}
+  window.open(`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`,'_blank','noopener,noreferrer');return true;
+}
+function checkoutMessage(name,address,payment){return ['Olá! Gostaria de fazer um pedido:',...cartEntries().map(({p,qty})=>`• ${qty}x ${p.nome} - ${money(cents(p)*qty)}`),`Total: ${money(cartTotal())}`,`Nome: ${name}`,`Endereço: ${address}`,`Pagamento: ${payment}`].join('\n')}
+// Reconsulta preços, estoque e WhatsApp antes de preparar o pedido.
+$('checkout').addEventListener('submit',async e=>{e.preventDefault();if(!cartEntries().length)return;
+ const name=$('customer').value.trim(),address=$('address').value.trim(),payment=$('payment').value;
+ if(!name||!address||!payment){toast('Preencha seu nome, endereço e pagamento.');return;}
+ const before=JSON.stringify([cartEntries().map(({p,qty})=>[p.id,qty,cents(p)]),WHATSAPP]);
+ $('checkoutBtn').disabled=true;
+ if(!await refreshCatalog()){toast('Não foi possível conferir o pedido. Tente novamente.');return;}
+ if(before!==JSON.stringify([cartEntries().map(({p,qty})=>[p.id,qty,cents(p)]),WHATSAPP])){toast('Seu pedido foi atualizado. Confira os valores e finalize novamente.');return;}
+ if(!cartEntries().length||!phoneValid()){toast('Pedido ou WhatsApp indisponível.');return;}
+ // Navegação na mesma aba evita bloqueadores de pop-up após consulta assíncrona.
+ location.href=`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(checkoutMessage(name,address,payment))}`;
+});
+$('categoryGrid').addEventListener('click',e=>{const b=e.target.closest('[data-category]');if(b){search='';$('searchInput').value='';setCategory(b.dataset.category,true)}});
+$('filters').addEventListener('click',e=>{const b=e.target.closest('[data-filter]');if(b)setCategory(b.dataset.filter)});
+$('productGrid').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(b)addProduct(b.dataset.add);if(e.target.closest('[data-reset]'))resetFilters();if(e.target.closest('[data-retry]'))refreshCatalog()});
+$('searchInput').addEventListener('input',e=>{search=e.target.value;category='all';syncCategories();renderProducts()});
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();$('produtos').scrollIntoView({behavior:'smooth'});$('searchInput').blur()});
+$('sort').addEventListener('change',renderProducts);
+$('cartItems').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-continue')){closeCart();$('produtos').scrollIntoView({behavior:'smooth'});return;}const type=['plus','minus','remove'].find(t=>b.dataset[t]!==undefined);if(!type)return;const id=b.dataset[type];if(type==='remove'){delete cart[id];saveCart();renderCart()}else updateCart(id,type==='plus'?1:-1);const next=[...$('cartItems').querySelectorAll(`[data-${type}]`)].find(x=>x.dataset[type]===id&&!x.disabled);(next||$('closeCart')).focus({preventScroll:true})});
+$('cartToggle').addEventListener('click',openCart);$('closeCart').addEventListener('click',closeCart);$('overlay').addEventListener('click',closeCart);
+$('menuToggle').addEventListener('click',()=>{if($('mobileNav').classList.contains('open'))closeMenu();else{$('mobileNav').classList.add('open');$('menuToggle').setAttribute('aria-expanded','true');$('menuToggle').setAttribute('aria-label','Fechar menu')}});
+$('mobileNav').addEventListener('click',e=>{if(e.target.closest('a'))closeMenu()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeCart();closeMenu()}if(e.key==='Tab'&&$('drawer').classList.contains('open')){const focusable=[...$('drawer').querySelectorAll('button:not([disabled]),input,textarea,select,a[href]')].filter(el=>el.getClientRects().length);if(!focusable.length)return;const first=focusable[0],last=focusable[focusable.length-1];if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus()}else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus()}}});
+document.querySelectorAll('[data-wa]').forEach(el=>el.addEventListener('click',e=>{e.preventDefault();whatsapp(`Olá! Gostaria de tirar uma dúvida sobre os produtos da ${LOJA.nome}.`)}));
+/* Preenche os contatos e a identidade usando a configuração do banco. */
+function applyIdentity(){
+document.title=`${LOJA.nome} | Loja de pesca, iscas e equipamentos`;
+document.querySelectorAll('[data-loja]').forEach(el=>el.textContent=LOJA[el.dataset.loja]||'');
+$('year').textContent=new Date().getFullYear();
+$('footerPhone').textContent=phoneValid()?`+55 (${WHATSAPP.slice(2,4)}) ${WHATSAPP.slice(4,-4)}-${WHATSAPP.slice(-4)}`:'Número a configurar';
+if(LOJA.email){$('emailLink').href=`mailto:${LOJA.email}`;$('emailLink').textContent=LOJA.email;$('emailLink').hidden=false;}
+for(const name of ['instagram','facebook'])if(/^https?:\/\//i.test(LOJA[name])){$(`${name}Link`).href=LOJA[name];$(`${name}Link`).hidden=false;$('socialPlaceholder').hidden=true;}
+}
+/* Compensa a altura real do cabeçalho fixo em qualquer tamanho de tela. */
+function headerHeight(){const height=$('header').querySelector('.head-main').offsetHeight+($('header').querySelector('.topline').offsetHeight||0);document.documentElement.style.setProperty('--head',`${height}px`)}
+window.addEventListener('resize',()=>{headerHeight();if(window.innerWidth>=1100)closeMenu();});if(document.fonts?.ready)document.fonts.ready.then(headerHeight);if(window.ResizeObserver){const ro=new ResizeObserver(headerHeight);ro.observe($('header').querySelector('.head-main'));ro.observe($('header').querySelector('.topline'));}headerHeight();
+// Uma única consulta em andamento, paginação para catálogos maiores.
+async function fetchProducts(){const rows=[];for(let offset=0;;offset+=500){const {data,error}=await db.from('produtos').select('*').eq('ativo',true).order('criado_em',{ascending:false}).order('id').range(offset,offset+499);if(error)throw error;rows.push(...data);if(data.length<500)return rows;}}
+function reconcileCart(){let changed=false;for(const [id,qty] of Object.entries(cart)){const p=productById.get(id);if(!p||p.estoque===0){delete cart[id];changed=true;}else if(qty>p.estoque){cart[id]=p.estoque;changed=true;}}if(changed){saveCart();toast('Carrinho ajustado ao estoque disponível.');}}
+// Fotos de exemplo locais: usadas somente quando o produto ainda não tem foto no banco.
+const FOTOS_LOCAIS = {"c5d71f70-bcea-48e5-8e5a-77a5fc395345": "imagens/01-isca-artificial-sardinha.jpg", "b6aa40eb-da5a-4a09-83b8-30db937fb0d7": "imagens/02-vara-telescopica-2-10m.jpg", "981809e8-52c2-4cd0-be5c-48e76f666ef0": "imagens/03-molinete-mare-3000.jpg", "32a6c5f7-f626-4cb4-b2a2-226331846472": "imagens/04-carretilha-tucunare-pro.jpg", "f398237c-f25f-4976-974e-92829f219efa": "imagens/05-kit-iscas-soft-12-pecas.jpg", "934a70f0-024a-4a9a-b6a8-36d9d9ee99c0": "imagens/06-massa-para-tilapia-500g.jpg", "a7caa04a-2073-4361-9169-0eed2dac0502": "imagens/07-kit-anzois-reforcados.jpg", "780cee28-73c7-403d-9c79-fec58bc09687": "imagens/08-linha-multifilamento-150m.jpg", "d6b20f77-01d9-4d97-b952-9631535aa3b4": "imagens/09-camisa-de-pesca-uv-50.jpg", "1f33c5c8-7ff5-4ed5-9c41-1e45728eeec5": "imagens/10-bone-outdoor-com-protecao.jpg", "9f859346-fbb5-489e-99cf-5134f8253037": "imagens/11-caixa-organizadora-3-bandejas.jpg", "487c5bdd-0ff1-4b98-8fc8-07369196f132": "imagens/12-bolsa-de-pesca-impermeavel.jpg", "a0e2fa6a-47ef-403e-949e-1b93893b0d22": "imagens/13-colete-salva-vidas-adulto.jpg", "3b63056d-320f-47c1-9003-47f83e2d70ec": "imagens/14-remo-nautico-duplo.jpg", "669a3629-02b8-4529-b316-94ece5aa6e1f": "imagens/15-cadeira-dobravel-camping.jpg", "a3417f44-3293-4333-8e56-42e4af3a67cc": "imagens/16-cooler-termico-26-litros.jpg", "9264bde2-7090-48a3-9f71-a88499ff7cd4": "imagens/17-vara-carbono-1-80m.jpg", "7bccd954-31dc-4b31-b87e-0b49c958954f": "imagens/18-milho-para-pesca-200g.jpg"};
+async function refreshCatalog(){if(pendingSync)return pendingSync;pendingSync=(async()=>{try{
+ if(!db)throw new Error('Configure o Supabase no HTML.');
+ const [rows,config]=await Promise.all([fetchProducts(),db.from('configuracoes').select('*').eq('id',1).single()]);if(config.error)throw config.error;
+ const c=config.data;WHATSAPP=c.whatsapp||'';Object.assign(LOJA,{nome:c.nome_loja,slogan:c.slogan,endereco:c.endereco,horario:c.horario_atendimento});configLoaded=true;applyIdentity();headerHeight();
+ PRODUTOS=rows.map(r=>({id:r.id,nome:r.nome,descricao:r.descricao,categoria:r.categoria,preco:Number(r.preco_promocional??r.preco),antigo:Number(r.preco),estoque:r.estoque,imagem:/^https:\/\//i.test(r.imagem_url||'')?r.imagem_url:(FOTOS_LOCAIS[r.id]||''),arte:VISUAL_ORIGINAL[r.nome]?.arte||categoryById.get(r.categoria)?.icon||'box',cor:VISUAL_ORIGINAL[r.nome]?.cor||'#40857c',selo:r.selo==='mais_vendido'?'Mais vendido':r.selo==='oferta'||r.preco_promocional!=null?'Oferta':''}));
+ productById.clear();PRODUTOS.forEach(p=>productById.set(String(p.id),p));catalogState='ready';syncError=false;reconcileCart();document.querySelectorAll('#categoryGrid [data-category]').forEach(b=>{const count=b.querySelector('small');if(count)count.textContent=PRODUTOS.filter(p=>p.categoria===b.dataset.category).length+' produtos';});renderProducts();renderCart();return true;
+ }catch(err){console.warn('Catálogo:',err.message);syncError=true;if(catalogState!=='ready')catalogState='error';renderProducts();renderCart();return false;}})();try{return await pendingSync;}finally{pendingSync=null;}}
+function scheduleRefresh(){clearTimeout(refreshTimer);refreshTimer=setTimeout(refreshCatalog,250);}
+loadCart();renderCategories();renderProducts();renderCart();applyIdentity();
+try{if(!window.supabase||SUPABASE_URL==='COLE_AQUI'||SUPABASE_ANON_KEY==='COLE_AQUI')throw new Error('Credenciais não configuradas');db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY,{auth:{persistSession:false,autoRefreshToken:false,detectSessionInUrl:false,storageKey:'pesca-publica'}});
+ db.channel('catalogo-publico').on('postgres_changes',{event:'*',schema:'public',table:'produtos'},scheduleRefresh).on('postgres_changes',{event:'*',schema:'public',table:'configuracoes'},scheduleRefresh).subscribe();
+ // RLS pode impedir evento de desativação; consulta periódica cobre esse caso.
+ setInterval(()=>{if(!document.hidden)refreshCatalog()},10000);window.addEventListener('focus',refreshCatalog);document.addEventListener('visibilitychange',()=>{if(!document.hidden)refreshCatalog()});
+}catch(err){console.warn(err.message);}refreshCatalog();
+</script>
+</body>
+</html>
