@@ -1,0 +1,26 @@
+{
+  "id": "./admin.html",
+  "name": "Rota da Pesca ADM",
+  "short_name": "Pesca ADM",
+  "description": "Painel administrativo da Rota da Pesca",
+  "lang": "pt-BR",
+  "start_url": "./admin.html",
+  "scope": "./admin.html",
+  "display": "standalone",
+  "background_color": "#092b3c",
+  "theme_color": "#092b3c",
+  "icons": [
+    {
+      "src": "icone-peixe-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-peixe-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
